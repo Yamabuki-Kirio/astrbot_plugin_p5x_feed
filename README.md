@@ -5,7 +5,7 @@
 **AstrBot 插件 · 贴吧精华与热门帖 · 小黑盒热门帖 · 定时群推送**
 
 [![Tests](https://github.com/Yamabuki-Kirio/astrbot_plugin_p5x_feed/actions/workflows/tests.yml/badge.svg)](https://github.com/Yamabuki-Kirio/astrbot_plugin_p5x_feed/actions/workflows/tests.yml)
-[![Version](https://img.shields.io/badge/version-v0.4.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v0.4.1-blue)](CHANGELOG.md)
 [![AstrBot](https://img.shields.io/badge/AstrBot-%3E%3D4.29%2C%3C5-7952b3)](https://github.com/AstrBotDevs/AstrBot)
 [![OneBot](https://img.shields.io/badge/OneBot-V11-green)](#环境要求)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -85,7 +85,7 @@ https://tieba.baidu.com/p/帖子ID
 | AstrBot | `>=4.29,<5` |
 | 平台适配器 | `aiocqhttp`，即 OneBot V11 群聊 |
 | 网络 | AstrBot 所在环境可访问贴吧、小黑盒及对应图片 HTTPS 地址 |
-| Python 依赖 | `aiohttp>=3.10,<4`、`Pillow>=10.4,<13`，由 `requirements.txt` 声明 |
+| Python 依赖 | `aiohttp>=3.10,<4`、`Pillow>=10.4,<14`，由 `requirements.txt` 声明 |
 | 合并转发 | 协议端支持 `send_group_forward_msg`；不可用时手动改为纯文本 |
 
 WebUI 使用插件自带静态资源，无需前端构建，复用 AstrBot 后台登录，不另开端口或要求额外 Token。
