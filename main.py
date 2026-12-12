@@ -15,7 +15,7 @@ from .web import WebUI
 from .presentation import prepare
 
 
-@register("astrbot_plugin_p5x_feed", "Yamabuki-Kirio", "P5X 贴吧与小黑盒帖子推送", "0.3.3")
+@register("astrbot_plugin_p5x_feed", "Yamabuki-Kirio", "P5X 贴吧与小黑盒帖子推送", "0.4.0")
 class P5XFeed(Star):
     def __init__(self, context: Context, config: AstrBotConfig):
         super().__init__(context)
@@ -55,7 +55,7 @@ class P5XFeed(Star):
             ("tieba_pages", 3, 1, 10), ("tieba_days", 7, 1, 90),
             ("heybox_days", 14, 1, 90), ("tieba_likes", 50, 1, 100000),
             ("heybox_likes", 100, 1, 100000), ("recheck_limit", 10, 0, 30),
-            ("summary_length", 500, 50, 2000), ("max_images_per_post", 1, 1, 3),
+            ("tieba_card_images", 12, 1, 20), ("summary_length", 500, 50, 2000), ("max_images_per_post", 1, 1, 3),
         ]:
             try:
                 cfg[key] = max(low, min(high, int(cfg.get(key, default))))

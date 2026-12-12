@@ -97,6 +97,11 @@ def format_preview(posts: list[Post], cfg: dict, heading: str = "P5X 帖子精�
     nodes = [f"🃏 {heading}\n本次收录 {len(posts)} 篇"] if cfg.get("include_overview", True) else []
     for i, p in enumerate(posts, 1):
         sections = post_sections(p, i, len(posts), cfg)
+        if p.source == "tieba" and cfg.get("include_images", True):
+            nodes.append("[贴吧图文长图 · 发送时获取首楼，按高度分页]")
+            if cfg.get("include_links", True):
+                nodes.append(p.url)
+            continue
         pictures = f"[配图占位：最多 {min(len(p.images), int(cfg.get('max_images_per_post', 1)))} 张，实际发送以下载成功为准]" if cfg.get("include_images", True) and p.images else ""
         if cfg.get("include_images", True):
             pictures = "[帖子信息卡片：本地生成 1 张]" + ("\n" + pictures if pictures else "")

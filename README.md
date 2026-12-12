@@ -5,7 +5,7 @@
 **AstrBot 插件 · 贴吧精华与热门帖 · 小黑盒热门帖 · 定时群推送**
 
 [![Tests](https://github.com/Yamabuki-Kirio/astrbot_plugin_p5x_feed/actions/workflows/tests.yml/badge.svg)](https://github.com/Yamabuki-Kirio/astrbot_plugin_p5x_feed/actions/workflows/tests.yml)
-[![Version](https://img.shields.io/badge/version-v0.3.3-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v0.4.0-blue)](CHANGELOG.md)
 [![AstrBot](https://img.shields.io/badge/AstrBot-%3E%3D4.29%2C%3C5-7952b3)](https://github.com/AstrBotDevs/AstrBot)
 [![OneBot](https://img.shields.io/badge/OneBot-V11-green)](#环境要求)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -46,7 +46,9 @@
 
 ### 消息示例
 
-分段布局开启全部内容时，顺序为：**概览 → 第 1 篇信息 → 正文 → 图片 → 链接 → 第 2 篇信息 → …**。空正文、无配图或图片读取失败时跳过对应节点。
+**贴吧图文长图**（合并转发且开启图片）在发送前获取首楼，按顺序排入正文与配图。每页宽 1080 像素、高度最多 4600 像素，两种布局均按页转发，原帖链接单独发送。详情失败时使用列表摘要，缺图时保留其余内容。使用已有 Pillow 和内置字体，无需浏览器。
+
+其他帖子在分段布局开启全部内容时，顺序为：**概览 → 第 1 篇信息 → 正文 → 图片 → 链接 → 第 2 篇信息 → …**。空正文、无配图或图片读取失败时跳过对应节点。
 
 ```text
 【概览节点】
@@ -158,8 +160,8 @@ https://github.com/Yamabuki-Kirio/astrbot_plugin_p5x_feed
 可分别开关概览、标题信息、正文摘录、图片和原始链接。**来源、时间、点赞和回复数属于标题信息，关闭该项会一并隐藏。**
 
 - 正文摘录保留段落，默认最多 500 字符，可设置 50–2000，超出显示省略号；不调用 AI 生成摘要，也不承诺取得完整正文。
-- 配图读取来源返回的图片字符串、图片对象及嵌套原图字段，兼容协议相对地址，并将已知媒体域名的 HTTP 地址升级为 HTTPS。原帖配图默认每篇一张、最多三张，另生成一张信息卡片；贴吧列表不一定提供原图。
-- 开启图片且使用合并转发时，每篇额外生成一张帖子信息卡片；没有原帖配图或下载失败也会生成。卡片离线使用随插件附带的中文字体，文字遵循标题、正文和链接开关。关闭全部文字时显示“帖子配图分享”。
+- 配图读取来源返回的图片字符串、图片对象及嵌套原图字段，兼容协议相对地址，并将已知媒体域名的 HTTP 地址升级为 HTTPS。小黑盒原帖配图默认每篇一张、最多三张，另生成一张信息卡片；贴吧列表不一定提供原图。
+- 小黑盒开启图片且使用合并转发时，每篇额外生成一张帖子信息卡片；没有原帖配图或下载失败也会生成。卡片离线使用随插件附带的中文字体，文字遵循标题、正文和链接开关。关闭全部文字时显示“帖子配图分享”。
 - 原帖图片仅接受已知媒体域名的 HTTPS 地址，不跟随重定向；单图最大 3 MB，并校验格式。读取失败跳过图片。
 - 全部内容关闭，或最终没有任何可发送内容时，阻止提交群消息。
 - 合并转发提交后若结果未知，不自动降级重发。协议端不支持合并转发时，请主动选择纯文本。
@@ -224,10 +226,11 @@ https://github.com/Yamabuki-Kirio/astrbot_plugin_p5x_feed
 | `include_overview` | `true` | 发送概览节点（纯文本模式为概览段落） |
 | `include_title_author` | `true` | 发送标题信息（来源、标题、作者、时间、互动数据） |
 | `include_summary` | `true` | 显示正文摘录，保留段落换行 |
-| `include_images` | `true` | 合并转发时生成帖子信息卡片，并附带可读取的原帖配图；原图失败不影响卡片 |
+| `include_images` | `true` | 贴吧生成首楼图文长图，小黑盒生成信息卡片和独立配图 |
 | `include_links` | `true` | 显示原始链接 |
 | `summary_length` | `500` | 每篇正文摘录上限，50–2000 字符，超出显示省略号 |
-| `max_images_per_post` | `1` | 每篇最多配图数，1–3 |
+| `max_images_per_post` | `1` | 小黑盒每篇最多配图数，1–3 |
+| tieba_card_images | 12 | 贴吧首楼最多配图数，1–20 |
 
 ## 数据保存与升级
 
@@ -260,7 +263,7 @@ data/plugin_data/astrbot_plugin_p5x_feed/feed.sqlite3
 
 ### 为什么没有图片或只有正文摘录？
 
-合并转发并开启图片时，每篇都会在本地生成帖子信息卡片；原帖配图只使用来源返回的图片字段，不额外获取全文。列表可能没有图片，图片也可能因过期或网络问题读取失败；正文摘录受长度设置限制。
+合并转发并开启图片时，每篇都会在本地生成帖子信息卡片；贴吧额外读取首楼，小黑盒使用列表图片字段。列表可能没有图片，图片也可能因过期或网络问题读取失败；正文摘录受长度设置限制。
 
 ### 为什么预览没有跟随刚才修改的开关变化？
 

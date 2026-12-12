@@ -15,7 +15,7 @@ SCHEMA = json.loads((Path(__file__).parent / "_conf_schema.json").read_text(enco
 LIMITS = {"check_minutes": (10, 1440), "max_posts": (1, 10), "tieba_days": (1, 90),
           "heybox_days": (1, 90), "tieba_likes": (1, 100000), "heybox_likes": (1, 100000),
           "tieba_pages": (1, 10), "recheck_limit": (0, 30),
-          "summary_length": (50, 2000), "max_images_per_post": (1, 3)}
+          "summary_length": (50, 2000), "max_images_per_post": (1, 3), "tieba_card_images": (1, 20)}
 
 
 def validate_config(body: dict) -> dict:

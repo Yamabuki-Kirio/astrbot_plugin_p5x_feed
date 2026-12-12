@@ -48,7 +48,7 @@ def image_urls(values: list, limit: int = 3) -> list[str]:
     return result
 
 
-async def load_image(http, url: str) -> bytes | None:
+async def load_image(http, url: str, *, max_bytes=3 * 1024 * 1024) -> bytes | None:
     try:
         async with http.get(url, allow_redirects=False, timeout=aiohttp.ClientTimeout(total=6)) as r:
             if r.status != 200 or not r.headers.get("Content-Type", "").lower().startswith("image/"):
@@ -56,7 +56,7 @@ async def load_image(http, url: str) -> bytes | None:
             data = bytearray()
             async for chunk in r.content.iter_chunked(65536):
                 data.extend(chunk)
-                if len(data) > 3 * 1024 * 1024:
+                if len(data) > max_bytes:
                     return None
             valid = (data.startswith(b"\xff\xd8\xff") or data.startswith(b"\x89PNG\r\n\x1a\n")
                      or data.startswith((b"GIF87a", b"GIF89a")) or (data[:4] == b"RIFF" and data[8:12] == b"WEBP"))
@@ -92,9 +92,14 @@ async def prepare(context, sources, session: str, posts: list, heading: str, cfg
             nodes.append(Comp.Node(uin=bot_uin, name="怪盗情报站", content=content))
     if cfg.get("include_overview", True):
         add([Comp.Plain(f"🃏 {heading}\n本次收录 {len(posts)} 篇")])
+    def native(p):
+        return p.source == "tieba" and cfg.get("include_images", True) and callable(getattr(sources, "tb", None))
+
     requests = []
     if cfg.get("include_images", True) and getattr(sources, "session", None):
         for i, p in enumerate(posts):
+            if native(p):
+                continue
             for url in image_urls(p.images, int(cfg.get("max_images_per_post", 1))):
                 requests.append((i, url))
     semaphore = asyncio.Semaphore(4)
@@ -116,6 +121,25 @@ async def prepare(context, sources, session: str, posts: list, heading: str, cfg
     for i, p in enumerate(posts):
         sections = post_sections(p, i+1, len(posts), cfg)
         content = [Comp.Plain(post_text(p, i+1, len(posts), cfg))] if sections else []
+        if native(p):
+            from .tieba_card import build
+            try:
+                pages, used = await build(sources, p, cfg)
+                components = [Comp.Image.fromBytes(page) for page in pages]
+            except Exception as exc:
+                import logging
+                logging.getLogger(__name__).warning("Tieba %s render: %s", p.id, type(exc).__name__)
+                components = []
+            if components:
+                for component in components:
+                    add([component])
+                delivered.extend(used)
+                cards.append(p.key)
+                if cfg.get("include_links", True):
+                    add([Comp.Plain(p.url)])
+            else:
+                add(content)
+            continue
         picture_components = []
         for (index, url), data in zip(requests, images):
             if index == i and data:

@@ -96,8 +96,13 @@
     "type": "bool",
     "default": true
   },
+  "tieba_card_images": {
+    "description": "贴吧首楼长图最多包含的配图数，1–20",
+    "type": "int",
+    "default": 12
+  },
   "max_images_per_post": {
-    "description": "每篇最多配图数，1–3",
+    "description": "小黑盒每篇最多配图数，1–3",
     "type": "int",
     "default": 1
   },
